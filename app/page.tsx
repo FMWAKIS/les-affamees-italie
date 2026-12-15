@@ -1,395 +1,472 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import "./globals.css";
 
 type AuthMode = "login" | "register" | "forgot";
+type Theme = "light" | "dark";
+
+const FOOD_IMAGE =
+  "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=1800&q=90";
 
 export default function Home() {
   const [mode, setMode] = useState<AuthMode>("login");
+  const [theme, setTheme] = useState<Theme>("light");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    const saved = localStorage.getItem("affamees-theme");
+
+    if (saved === "light" || saved === "dark") {
+      setTheme(saved);
+    }
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === "light" ? "dark" : "light";
+
+    setTheme(next);
+    localStorage.setItem("affamees-theme", next);
+  }
+
+  function changeMode(next: AuthMode) {
+    setMode(next);
+    setMessage("");
+    setShowPassword(false);
+  }
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const form = e.currentTarget;
-    const formData = new FormData(form);
+    const data = new FormData(e.currentTarget);
 
     if (mode === "register") {
-      const password = formData.get("password");
-      const confirmPassword = formData.get("confirmPassword");
-
-      if (password !== confirmPassword) {
-        setMessage("Les deux mots de passe ne correspondent pas.");
+      if (data.get("password") !== data.get("confirmPassword")) {
+        setMessage("Les mots de passe ne correspondent pas.");
         return;
       }
 
-      setMessage("Inscription : la connexion à Supabase sera bientôt activée.");
+      setMessage("L'inscription sera bientôt connectée à Supabase.");
       return;
     }
 
-    if (mode === "login") {
-      setMessage("Connexion : Supabase Auth sera bientôt activé.");
+    if (mode === "forgot") {
+      setMessage("La récupération du mot de passe sera bientôt activée.");
       return;
     }
 
-    setMessage("La récupération du mot de passe sera bientôt activée.");
-  };
-
-  const changeMode = (newMode: AuthMode) => {
-    setMessage("");
-    setMode(newMode);
-  };
+    setMessage("La connexion sera bientôt connectée à Supabase.");
+  }
 
   return (
-    <main className="min-h-screen bg-[#f7f3ec] flex items-center justify-center p-3 sm:p-6">
+    <main className={`app-shell theme-${theme}`}>
 
-      <div className="w-full max-w-[1180px] min-h-[720px] bg-white rounded-[28px] overflow-hidden shadow-[0_20px_80px_rgba(40,25,15,0.10)] grid lg:grid-cols-2">
+      {/* =========================================
+          VERSION ORDINATEUR
+      ========================================= */}
 
-        {/* =====================================
-            PANNEAU GAUCHE - IDENTITÉ VISUELLE
-        ===================================== */}
+      <section className="desktop-interface">
 
-        <section className="relative hidden lg:flex flex-col justify-between p-12 text-white bg-[#241813] overflow-hidden">
+        {/* PANNEAU GAUCHE */}
 
-          <div
-            className="absolute inset-0 bg-cover bg-center opacity-60"
-            style={{
-              backgroundImage:
-                "url('https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=1400&q=85')",
-            }}
+        <div className="desktop-visual">
+
+          <img
+            src={FOOD_IMAGE}
+            alt="Cuisine italienne"
+            className="desktop-background"
           />
 
-          <div className="absolute inset-0 bg-[#1b100d]/55" />
+          <div className="desktop-overlay" />
 
-          {/* LOGO OFFICIEL */}
-
-          <div className="relative z-10">
+          <div className="desktop-brand">
             <img
               src="/logo-affamees-italie.webp"
-              alt="Logo Les Affamées d’Italie"
-              className="w-[280px] h-auto rounded-xl"
+              alt="Les Affamées d'Italie"
+              className="desktop-logo"
             />
           </div>
 
-          {/* TEXTE PRINCIPAL */}
+          <div className="desktop-presentation">
 
-          <div className="relative z-10 max-w-md">
-
-            <span className="text-xs uppercase tracking-[4px] text-[#f2c9a7]">
-              Le goût italien, l'âme congolaise
+            <span className="eyebrow">
+              LE GOÛT ITALIEN, L'ÂME CONGOLAISE
             </span>
 
-            <h2 className="text-5xl font-bold leading-[1.15] mt-6 font-serif">
+            <h1>
               Le plaisir
               <br />
               commence
               <br />
-              <span className="italic text-[#f0c6a3]">
-                à table.
-              </span>
-            </h2>
+              <span>à table.</span>
+            </h1>
 
-            <p className="text-white/80 leading-7 mt-6 text-sm max-w-sm">
-              Découvrez nos spécialités, commandez vos plats préférés
-              et faites-vous livrer directement chez vous.
+            <p>
+              Une cuisine généreuse, des saveurs authentiques
+              et le plaisir de retrouver vos plats préférés.
+              Découvrez une expérience culinaire qui vous ressemble.
             </p>
 
-            <div className="flex items-center gap-3 mt-9">
-              <div className="w-10 h-[2px] bg-[#c94b3e]" />
-
-              <span className="text-xs tracking-[2px] uppercase text-white/80">
-                Une expérience savoureuse
-              </span>
+            <div className="presentation-line">
+              <span />
+              UNE EXPÉRIENCE SAVOUREUSE
             </div>
 
           </div>
 
-          {/* PIED DE PAGE */}
-
-          <div className="relative z-10 flex justify-between text-xs text-white/60">
-            <span>© 2026 Les Affamées d’Italie</span>
-            <span>Fait avec passion.</span>
+          <div className="desktop-footer">
+            <span>© 2026 LES AFFAMÉES D'ITALIE</span>
+            <span>FAIT AVEC PASSION.</span>
           </div>
 
-        </section>
+        </div>
+
+        {/* PANNEAU DROIT */}
+
+        <div className="desktop-auth">
+
+          <ThemeButton theme={theme} onToggle={toggleTheme} />
+
+          <div className="auth-content">
+
+            <AuthHeading mode={mode} theme={theme} />
+
+            <AuthForm
+              mode={mode}
+              theme={theme}
+              message={message}
+              showPassword={showPassword}
+              onShowPassword={() => setShowPassword(!showPassword)}
+              onSubmit={handleSubmit}
+              onChangeMode={changeMode}
+            />
+
+          </div>
+
+          <div className="desktop-legal">
+            En continuant, vous acceptez nos conditions d'utilisation
+            et notre politique de confidentialité.
+          </div>
+
+        </div>
+
+      </section>
 
 
-        {/* =====================================
-            PANNEAU DROIT - AUTHENTIFICATION
-        ===================================== */}
+      {/* =========================================
+          VERSION MOBILE
+      ========================================= */}
 
-        <section className="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-16">
+      <section className="mobile-interface">
 
-          <div className="max-w-[410px] w-full mx-auto">
+        {/* EN-TÊTE MOBILE */}
 
-            {/* LOGO MOBILE */}
+        <header className="mobile-header">
 
-            <div className="lg:hidden flex justify-center mb-10">
-              <img
-                src="/logo-affamees-italie.webp"
-                alt="Logo Les Affamées d’Italie"
-                className="w-[240px] h-auto"
-              />
-            </div>
+          <div className="mobile-header-image">
+            <img
+              src={FOOD_IMAGE}
+              alt="Cuisine italienne"
+            />
 
+            <div className="mobile-image-overlay" />
+          </div>
 
-            {/* TITRE */}
+          <div className="mobile-brand-area">
 
-            <div className="mb-9">
+            <img
+              src="/logo-affamees-italie.webp"
+              alt="Les Affamées d'Italie"
+              className="mobile-logo"
+            />
 
-              <p className="text-[#a52d24] text-xs font-bold uppercase tracking-[3px] mb-4">
-                Bienvenue chez vous
-              </p>
+            <p>LE GOÛT ITALIEN, L'ÂME CONGOLAISE</p>
 
-              <h1 className="text-3xl sm:text-[38px] font-bold text-[#241813] font-serif leading-tight">
+          </div>
 
-                {mode === "login"
-                  ? "Heureux de vous revoir."
-                  : mode === "register"
-                  ? "Rejoignez-nous."
-                  : "Mot de passe oublié ?"}
+          <ThemeButton theme={theme} onToggle={toggleTheme} />
 
-              </h1>
+        </header>
 
-              <p className="text-sm text-gray-500 mt-3 leading-6">
+        {/* FORMULAIRE MOBILE */}
 
-                {mode === "login"
-                  ? "Connectez-vous pour retrouver vos plats préférés et suivre vos commandes."
-                  : mode === "register"
-                  ? "Créez votre compte et profitez pleinement de notre expérience culinaire."
-                  : "Indiquez votre adresse e-mail pour recevoir les instructions de récupération."}
+        <div className="mobile-auth-content">
 
-              </p>
+          <AuthHeading mode={mode} theme={theme} />
 
-            </div>
+          <AuthForm
+            mode={mode}
+            theme={theme}
+            message={message}
+            showPassword={showPassword}
+            onShowPassword={() => setShowPassword(!showPassword)}
+            onSubmit={handleSubmit}
+            onChangeMode={changeMode}
+          />
 
+          <div className="mobile-legal">
+            En continuant, vous acceptez nos conditions d'utilisation
+            et notre politique de confidentialité.
+          </div>
 
-            {/* FORMULAIRE */}
+        </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+        <footer className="mobile-footer">
+          © 2026 LES AFFAMÉES D'ITALIE
+        </footer>
 
-              {/* NOM COMPLET */}
+      </section>
 
-              {mode === "register" && (
-                <div>
-
-                  <label className="block text-sm font-semibold text-[#30251f] mb-2">
-                    Nom complet
-                  </label>
-
-                  <input
-                    type="text"
-                    name="fullName"
-                    required
-                    placeholder="Ex. Jean Dupont"
-                    className="w-full px-4 py-3.5 rounded-xl border border-[#e9e4df] bg-[#fcfbf9] outline-none focus:border-[#a52d24] transition"
-                  />
-
-                </div>
-              )}
+    </main>
+  );
+}
 
 
-              {/* EMAIL */}
+/* =========================================
+   BOUTON THÈME
+========================================= */
 
-              <div>
-
-                <label className="block text-sm font-semibold text-[#30251f] mb-2">
-                  Adresse e-mail
-                </label>
-
-                <input
-                  type="email"
-                  name="email"
-                  required
-                  placeholder="vous@exemple.com"
-                  className="w-full px-4 py-3.5 rounded-xl border border-[#e9e4df] bg-[#fcfbf9] outline-none focus:border-[#a52d24] transition"
-                />
-
-              </div>
-
-
-              {/* MOT DE PASSE */}
-
-              {mode !== "forgot" && (
-                <div>
-
-                  <div className="flex justify-between items-center mb-2">
-
-                    <label className="text-sm font-semibold text-[#30251f]">
-                      Mot de passe
-                    </label>
-
-                    {mode === "login" && (
-                      <button
-                        type="button"
-                        onClick={() => changeMode("forgot")}
-                        className="text-xs font-semibold text-[#a52d24] hover:underline"
-                      >
-                        Mot de passe oublié ?
-                      </button>
-                    )}
-
-                  </div>
-
-                  <div className="relative">
-
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      name="password"
-                      required
-                      minLength={6}
-                      placeholder="Minimum 6 caractères"
-                      className="w-full px-4 py-3.5 pr-20 rounded-xl border border-[#e9e4df] bg-[#fcfbf9] outline-none focus:border-[#a52d24] transition"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-500"
-                    >
-                      {showPassword ? "Masquer" : "Afficher"}
-                    </button>
-
-                  </div>
-
-                </div>
-              )}
+function ThemeButton({
+  theme,
+  onToggle,
+}: {
+  theme: Theme;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="theme-button"
+      onClick={onToggle}
+      aria-label="Changer de thème"
+    >
+      <span>{theme === "light" ? "☾" : "☀"}</span>
+      {theme === "light" ? "Mode sombre" : "Mode clair"}
+    </button>
+  );
+}
 
 
-              {/* CONFIRMATION MOT DE PASSE */}
+/* =========================================
+   TITRE AUTHENTIFICATION
+========================================= */
 
-              {mode === "register" && (
-                <div>
+function AuthHeading({
+  mode,
+  theme,
+}: {
+  mode: AuthMode;
+  theme: Theme;
+}) {
+  return (
+    <div className="auth-heading">
 
-                  <label className="block text-sm font-semibold text-[#30251f] mb-2">
-                    Confirmer le mot de passe
-                  </label>
+      <span className="auth-eyebrow">
+        BIENVENUE CHEZ VOUS
+      </span>
 
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    name="confirmPassword"
-                    required
-                    minLength={6}
-                    placeholder="Répétez votre mot de passe"
-                    className="w-full px-4 py-3.5 rounded-xl border border-[#e9e4df] bg-[#fcfbf9] outline-none focus:border-[#a52d24] transition"
-                  />
+      <h2>
+        {mode === "login"
+          ? "Heureux de vous revoir."
+          : mode === "register"
+          ? "Rejoignez-nous."
+          : "Mot de passe oublié ?"}
+      </h2>
 
-                </div>
-              )}
+      <p>
+        {mode === "login"
+          ? "Connectez-vous pour retrouver vos plats préférés et suivre vos commandes."
+          : mode === "register"
+          ? "Créez votre compte et découvrez notre expérience culinaire."
+          : "Entrez votre adresse e-mail pour récupérer votre accès."}
+      </p>
+
+    </div>
+  );
+}
 
 
-              {/* RESTER CONNECTÉ */}
+/* =========================================
+   FORMULAIRE AUTHENTIFICATION
+========================================= */
+
+function AuthForm({
+  mode,
+  theme,
+  message,
+  showPassword,
+  onShowPassword,
+  onSubmit,
+  onChangeMode,
+}: {
+  mode: AuthMode;
+  theme: Theme;
+  message: string;
+  showPassword: boolean;
+  onShowPassword: () => void;
+  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
+  onChangeMode: (mode: AuthMode) => void;
+}) {
+  return (
+    <div className="auth-form-wrapper">
+
+      <form onSubmit={onSubmit} className="auth-form">
+
+        {mode === "register" && (
+          <div className="form-group">
+            <label>Nom complet</label>
+
+            <input
+              type="text"
+              name="fullName"
+              placeholder="Votre nom complet"
+              autoComplete="name"
+              required
+            />
+          </div>
+        )}
+
+        <div className="form-group">
+
+          <label>Adresse e-mail</label>
+
+          <input
+            type="email"
+            name="email"
+            placeholder="vous@exemple.com"
+            autoComplete="email"
+            required
+          />
+
+        </div>
+
+        {mode !== "forgot" && (
+          <div className="form-group">
+
+            <div className="label-row">
+
+              <label>Mot de passe</label>
 
               {mode === "login" && (
-                <label className="flex items-center gap-2 text-sm text-gray-500 cursor-pointer">
-
-                  <input
-                    type="checkbox"
-                    name="remember"
-                    className="accent-[#a52d24] w-4 h-4"
-                  />
-
-                  Rester connecté
-
-                </label>
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => onChangeMode("forgot")}
+                >
+                  Mot de passe oublié ?
+                </button>
               )}
-
-
-              {/* BOUTON PRINCIPAL */}
-
-              <button
-                type="submit"
-                className="w-full py-4 rounded-xl bg-[#a52d24] text-white font-bold text-sm tracking-wide hover:bg-[#85231c] transition shadow-lg shadow-red-900/10"
-              >
-
-                {mode === "login"
-                  ? "SE CONNECTER"
-                  : mode === "register"
-                  ? "CRÉER MON COMPTE"
-                  : "RÉINITIALISER MON MOT DE PASSE"}
-
-              </button>
-
-
-              {/* MESSAGE */}
-
-              {message && (
-                <div className="p-3 rounded-xl bg-[#f9eee9] text-[#873026] text-sm text-center">
-                  {message}
-                </div>
-              )}
-
-            </form>
-
-
-            {/* SÉPARATEUR */}
-
-            <div className="relative flex items-center gap-4 my-8">
-
-              <div className="h-px bg-[#eee9e4] flex-1" />
-
-              <span className="text-xs text-gray-400">
-                OU
-              </span>
-
-              <div className="h-px bg-[#eee9e4] flex-1" />
 
             </div>
 
+            <div className="password-field">
 
-            {/* NAVIGATION CONNEXION / INSCRIPTION */}
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Votre mot de passe"
+                autoComplete={
+                  mode === "login"
+                    ? "current-password"
+                    : "new-password"
+                }
+                minLength={6}
+                required
+              />
 
-            <p className="text-center text-sm text-gray-500">
-
-              {mode === "login" ? (
-                <>
-                  Vous n'avez pas encore de compte ?{" "}
-
-                  <button
-                    type="button"
-                    onClick={() => changeMode("register")}
-                    className="font-bold text-[#a52d24] hover:underline"
-                  >
-                    S'inscrire
-                  </button>
-                </>
-              ) : (
-                <>
-                  {mode === "forgot"
-                    ? "Vous vous souvenez de votre mot de passe ?"
-                    : "Vous avez déjà un compte ?"}{" "}
-
-                  <button
-                    type="button"
-                    onClick={() => changeMode("login")}
-                    className="font-bold text-[#a52d24] hover:underline"
-                  >
-                    Se connecter
-                  </button>
-                </>
-              )}
-
-            </p>
-
-
-            {/* CONDITIONS */}
-
-            <div className="mt-12 text-center">
-
-              <p className="text-xs text-gray-400 leading-6">
-                En continuant, vous acceptez nos conditions d'utilisation
-                et notre politique de confidentialité.
-              </p>
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={onShowPassword}
+              >
+                {showPassword ? "Masquer" : "Afficher"}
+              </button>
 
             </div>
 
           </div>
+        )}
 
-        </section>
+        {mode === "register" && (
+          <div className="form-group">
+
+            <label>Confirmer le mot de passe</label>
+
+            <input
+              type={showPassword ? "text" : "password"}
+              name="confirmPassword"
+              placeholder="Répétez votre mot de passe"
+              autoComplete="new-password"
+              minLength={6}
+              required
+            />
+
+          </div>
+        )}
+
+        {mode === "login" && (
+          <label className="remember-option">
+
+            <input type="checkbox" name="remember" />
+
+            <span>Rester connecté</span>
+
+          </label>
+        )}
+
+        <button type="submit" className="submit-button">
+
+          {mode === "login"
+            ? "SE CONNECTER"
+            : mode === "register"
+            ? "CRÉER MON COMPTE"
+            : "RÉINITIALISER MON MOT DE PASSE"}
+
+        </button>
+
+        {message && (
+          <div className="form-message">
+            {message}
+          </div>
+        )}
+
+      </form>
+
+      <div className="auth-divider">
+        <span />
+        OU
+        <span />
+      </div>
+
+      <div className="auth-switch">
+
+        {mode === "login" ? (
+          <>
+            Vous n'avez pas encore de compte ?
+
+            <button
+              type="button"
+              onClick={() => onChangeMode("register")}
+            >
+              S'inscrire
+            </button>
+          </>
+        ) : (
+          <>
+            Vous avez déjà un compte ?
+
+            <button
+              type="button"
+              onClick={() => onChangeMode("login")}
+            >
+              Se connecter
+            </button>
+          </>
+        )}
 
       </div>
 
-    </main>
+    </div>
   );
 }
